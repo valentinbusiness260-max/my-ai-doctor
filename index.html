@@ -35,6 +35,24 @@ a{text-decoration:none}
 .code{font-size:28px;font-weight:700;letter-spacing:3px;text-align:center;direction:ltr;color:var(--pr);background:var(--bg);border:2px dashed var(--pr);border-radius:12px;padding:10px;margin:10px 0}
 .pv{background:linear-gradient(135deg,var(--pr),#0b5e8a);color:#fff;border-radius:16px;padding:18px;margin:14px 0}
 .wa{display:block;background:#25a244;color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;margin:6px 0}
+/* Paywall styles */
+.paywall{background:var(--card);border:2px solid var(--pr);border-radius:20px;padding:20px;margin:14px 0;text-align:center}
+.paywall-icon{font-size:52px;margin-bottom:8px}
+.trial-badge{display:inline-block;background:var(--pr);color:#fff;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:600;margin-bottom:12px}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mu);font-size:14px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bd)}
+input[type=text],input[type=password]{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);margin:6px 0;font-size:16px}
+input[type=password]:focus,input[type=text]:focus{outline:none;border-color:var(--pr)}
+.err{color:var(--red);font-size:14px;text-align:center;margin:4px 0;min-height:20px}
+.pay-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pay-btn{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;font:inherit;font-weight:600;color:var(--tx);transition:border-color .2s}
+.pay-btn:hover{border-color:var(--pr)}
+.pay-btn .ico{font-size:22px}
+.pay-btn .lbl{text-align:left}
+.pay-btn .lbl small{display:block;font-size:12px;font-weight:400;color:var(--mu)}
+.trial-bar{background:var(--bd);border-radius:8px;height:8px;margin:10px 0}
+.trial-bar-fill{background:var(--pr);border-radius:8px;height:100%;transition:width .5s}
+.days-left{font-size:13px;color:var(--mu);text-align:center}
 </style>
 </head>
 <body>
@@ -43,25 +61,58 @@ a{text-decoration:none}
 <div id="app"></div>
 </main>
 <script>
+// ── TRIAL SYSTEM ──────────────────────────────────────────────
+var TRIAL_DAYS = 7;
+var UNLOCK_PWD = "1980";
+var LS_INSTALL = "aid_install";
+var LS_UNLOCKED = "aid_unlocked";
+
+function getInstallDate(){
+  var d = localStorage.getItem(LS_INSTALL);
+  if(!d){ d = Date.now().toString(); localStorage.setItem(LS_INSTALL, d); }
+  return parseInt(d);
+}
+function getDaysUsed(){
+  return Math.floor((Date.now() - getInstallDate()) / (1000*60*60*24));
+}
+function getDaysLeft(){
+  return Math.max(0, TRIAL_DAYS - getDaysUsed());
+}
+function isUnlocked(){
+  return localStorage.getItem(LS_UNLOCKED) === "1";
+}
+function unlock(){
+  localStorage.setItem(LS_UNLOCKED, "1");
+}
+function trialExpired(){
+  return getDaysLeft() === 0 && !isUnlocked();
+}
+// ─────────────────────────────────────────────────────────────
+
 var NUM={"AE":"998","FR":"15","US":"911","TN":"190","DZ":"14","EU":"112"};
 var CT={AE:{fr:"Émirats arabes unis",en:"United Arab Emirates",ar:"الإمارات العربية المتحدة"},FR:{fr:"France",en:"France",ar:"فرنسا"},US:{fr:"USA / Canada",en:"USA / Canada",ar:"الولايات المتحدة / كندا"},TN:{fr:"Tunisie",en:"Tunisia",ar:"تونس"},DZ:{fr:"Algérie",en:"Algeria",ar:"الجزائر"},EU:{fr:"Autre (UE)",en:"Other (EU)",ar:"أخرى (الاتحاد الأوروبي)"}};
 var T={
-fr:{sub:"Votre assistant de premiers gestes, pendant que les secours arrivent.",how:"Comment ça marche",h1:"Appelez d’abord les secours",h2:"Choisissez l’incident",h3:"Suivez les gestes, étape par étape",
-disc:"My AI Doctor n’est pas un médecin et ne remplace pas les services d’urgence. Appelez les secours immédiatement. N’utilisez aucun médicament ou traitement avant la confirmation d’un vrai médecin.",
-acc:"J’ai lu et j’accepte cet avertissement ainsi que les conditions d’utilisation.",start:"Commencer",demo:"Prototype de démonstration. Contenu à faire valider par un médecin avant lancement.",
-em:"🚨 Urgence",country:"Votre pays",call:"📞 Appeler les secours : ",callnote:"Appelez maintenant, puis revenez ici pour les gestes à faire en attendant. Vérifiez le numéro de votre pays.",called:"J’ai appelé, que faire ?",back:"Retour",
-what:"Que se passe-t-il ?",danger:"Danger autour de vous (feu, route, électricité) ? Mettez-vous en sécurité d’abord.",since:"Temps depuis le début",nomed:"💊 Ne donnez aucun médicament. Attendez l’avis d’un vrai médecin.",recall:"📞 Rappeler le ",summ:"Voir le résumé pour les secours",chg:"Changer d’incident",
-sh:"📋 Résumé à montrer aux secours",inc:"Incident",el:"Temps écoulé",done:"Gestes effectués",steps:" étapes suivies",add:"Ajoutez l’âge, les allergies et les traitements en cours dès que possible.",
-prem:"✨ Passez à My AI Doctor Premium",pf:"Historique de santé, mode famille, résumés PDF, plus de scénarios.",pp:"9,99 $",per:" / mois",free:"7 jours d’essai gratuit",cancel:", résiliable à tout moment.",trial:"Démarrer l’essai gratuit",stripe:"Paiement sécurisé par Stripe. L’application ne collecte jamais vos données bancaires.",fin:"Terminer",
-ok:"🎉 Essai gratuit activé",okp:"C’est une démonstration : aucun paiement n’a été effectué. Dans la vraie version, Stripe gérerait l’essai de 7 jours et l’abonnement mensuel.",home:"Retour à l’accueil",shT:"📣 Inviter des amis",shP:"Votre ami reçoit 1 mois gratuit, et vous aussi quand il s’abonne. Plus on est préparés, plus on sauve de vies.",shCard:"Je suis prêt(e) à agir en attendant les secours.",shCode:"Votre code de parrainage",shShare:"📤 Partager",shCopy:"📋 Copier le message",shCopied:"✓ Copié",shR:"Amis inscrits avec votre code : 0 (démo)",shMsg:"Découvre My AI Doctor : les bons gestes de premiers secours en attendant les secours. 7 jours gratuits avec mon code"},
+fr:{sub:"Votre assistant de premiers gestes, pendant que les secours arrivent.",how:"Comment ça marche",h1:"Appelez d'abord les secours",h2:"Choisissez l'incident",h3:"Suivez les gestes, étape par étape",
+disc:"My AI Doctor n'est pas un médecin et ne remplace pas les services d'urgence. Appelez les secours immédiatement. N'utilisez aucun médicament ou traitement avant la confirmation d'un vrai médecin.",
+acc:"J'ai lu et j'accepte cet avertissement ainsi que les conditions d'utilisation.",start:"Commencer",demo:"Prototype de démonstration. Contenu à faire valider par un médecin avant lancement.",
+em:"🚨 Urgence",country:"Votre pays",call:"📞 Appeler les secours : ",callnote:"Appelez maintenant, puis revenez ici pour les gestes à faire en attendant. Vérifiez le numéro de votre pays.",called:"J'ai appelé, que faire ?",back:"Retour",
+what:"Que se passe-t-il ?",danger:"Danger autour de vous (feu, route, électricité) ? Mettez-vous en sécurité d'abord.",since:"Temps depuis le début",nomed:"💊 Ne donnez aucun médicament. Attendez l'avis d'un vrai médecin.",recall:"📞 Rappeler le ",summ:"Voir le résumé pour les secours",chg:"Changer d'incident",
+sh:"📋 Résumé à montrer aux secours",inc:"Incident",el:"Temps écoulé",done:"Gestes effectués",steps:" étapes suivies",add:"Ajoutez l'âge, les allergies et les traitements en cours dès que possible.",
+prem:"✨ Passez à My AI Doctor Premium",pf:"Historique de santé, mode famille, résumés PDF, plus de scénarios.",pp:"9,99 $",per:" / mois",free:"7 jours d'essai gratuit",cancel:", résiliable à tout moment.",trial:"Démarrer l'essai gratuit",stripe:"Paiement sécurisé par Stripe. L'application ne collecte jamais vos données bancaires.",fin:"Terminer",
+ok:"🎉 Essai gratuit activé",okp:"C'est une démonstration : aucun paiement n'a été effectué. Dans la vraie version, Stripe gérerait l'essai de 7 jours et l'abonnement mensuel.",home:"Retour à l'accueil",
+shT:"📣 Inviter des amis",shP:"Votre ami reçoit 1 mois gratuit, et vous aussi quand il s'abonne. Plus on est préparés, plus on sauve de vies.",shCard:"Je suis prêt(e) à agir en attendant les secours.",shCode:"Votre code de parrainage",shShare:"📤 Partager",shCopy:"📋 Copier le message",shCopied:"✓ Copié",shR:"Amis inscrits avec votre code : 0 (démo)",shMsg:"Découvre My AI Doctor : les bons gestes de premiers secours en attendant les secours. 7 jours gratuits avec mon code",
+// Paywall strings
+pwTitle:"Votre essai gratuit est terminé",pwSub:"Continuez à sauver des vies — débloquez l'accès complet.",pwDaysLeft:"Jours restants",pwSub2:"Choisissez votre mode de déverrouillage :",pwCard:"💳 S'abonner — 9,99 $ / mois",pwCardSub:"Apple Pay · Google Pay · Carte bancaire",pwOr:"ou",pwPwd:"🔑 Entrer le mot de passe d'accès",pwPwdPh:"Mot de passe",pwPwdBtn:"Déverrouiller",pwPwdErr:"Mot de passe incorrect. Réessayez.",pwPwdOk:"✅ Accès déverrouillé !",pwTrialLeft:"Il vous reste",pwTrialDays:"jour(s) d'essai gratuit",pwPaypal:"PayPal",pwApple:"Apple Pay",pwGoogle:"Google Pay",pwCarte:"Carte bancaire"},
 en:{sub:"Your first-aid assistant while emergency services are on their way.",how:"How it works",h1:"Call emergency services first",h2:"Choose the incident",h3:"Follow the steps, one by one",
 disc:"My AI Doctor is not a doctor and does not replace emergency services. Call emergency services immediately. Do not use any medication or treatment before a real doctor confirms it.",
 acc:"I have read and accept this warning and the terms of use.",start:"Start",demo:"Demo prototype. Content must be validated by a doctor before launch.",
-em:"🚨 Emergency",country:"Your country",call:"📞 Call emergency services: ",callnote:"Call now, then come back here for what to do while you wait. Check the number for your country.",called:"I’ve called, what now?",back:"Back",
-what:"What is happening?",danger:"Danger around you (fire, traffic, electricity)? Get to safety first.",since:"Time since start",nomed:"💊 Do not give any medication. Wait for a real doctor’s advice.",recall:"📞 Call again: ",summ:"See summary for responders",chg:"Change incident",
+em:"🚨 Emergency",country:"Your country",call:"📞 Call emergency services: ",callnote:"Call now, then come back here for what to do while you wait. Check the number for your country.",called:"I've called, what now?",back:"Back",
+what:"What is happening?",danger:"Danger around you (fire, traffic, electricity)? Get to safety first.",since:"Time since start",nomed:"💊 Do not give any medication. Wait for a real doctor's advice.",recall:"📞 Call again: ",summ:"See summary for responders",chg:"Change incident",
 sh:"📋 Summary to show responders",inc:"Incident",el:"Elapsed time",done:"Actions taken",steps:" steps followed",add:"Add age, allergies and current treatments as soon as possible.",
 prem:"✨ Upgrade to My AI Doctor Premium",pf:"Health history, family mode, PDF summaries, more scenarios.",pp:"$9.99",per:" / month",free:"7-day free trial",cancel:", cancel anytime.",trial:"Start free trial",stripe:"Secure payment by Stripe. The app never collects your bank details.",fin:"Finish",
-ok:"🎉 Free trial activated",okp:"This is a demo: no payment was made. In the real version, Stripe would handle the 7-day trial and the monthly subscription.",home:"Back to home",shT:"📣 Invite friends",shP:"Your friend gets 1 free month, and so do you when they subscribe. The more of us are prepared, the more lives we save.",shCard:"I’m ready to act while waiting for emergency services.",shCode:"Your referral code",shShare:"📤 Share",shCopy:"📋 Copy message",shCopied:"✓ Copied",shR:"Friends signed up with your code: 0 (demo)",shMsg:"Check out My AI Doctor: the right first-aid steps while waiting for emergency services. 7-day free trial with my code"},
+ok:"🎉 Free trial activated",okp:"This is a demo: no payment was made. In the real version, Stripe would handle the 7-day trial and the monthly subscription.",home:"Back to home",
+shT:"📣 Invite friends",shP:"Your friend gets 1 free month, and so do you when they subscribe. The more of us are prepared, the more lives we save.",shCard:"I'm ready to act while waiting for emergency services.",shCode:"Your referral code",shShare:"📤 Share",shCopy:"📋 Copy message",shCopied:"✓ Copied",shR:"Friends signed up with your code: 0 (demo)",shMsg:"Check out My AI Doctor: the right first-aid steps while waiting for emergency services. 7-day free trial with my code",
+pwTitle:"Your free trial has ended",pwSub:"Keep saving lives — unlock full access.",pwDaysLeft:"Days left",pwSub2:"Choose how to unlock:",pwCard:"💳 Subscribe — $9.99 / month",pwCardSub:"Apple Pay · Google Pay · Credit card",pwOr:"or",pwPwd:"🔑 Enter access password",pwPwdPh:"Password",pwPwdBtn:"Unlock",pwPwdErr:"Incorrect password. Try again.",pwPwdOk:"✅ Access unlocked!",pwTrialLeft:"You have",pwTrialDays:"day(s) of free trial left",pwPaypal:"PayPal",pwApple:"Apple Pay",pwGoogle:"Google Pay",pwCarte:"Credit card"},
 ar:{sub:"مساعدك للإسعافات الأولية أثناء انتظار وصول الطوارئ.",how:"كيف يعمل",h1:"اتصل بالطوارئ أولاً",h2:"اختر الحالة",h3:"اتبع الخطوات واحدة تلو الأخرى",
 disc:"تطبيق My AI Doctor ليس طبيباً ولا يغني عن خدمات الطوارئ. اتصل بالطوارئ فوراً. لا تستخدم أي دواء أو علاج قبل تأكيد طبيب حقيقي.",
 acc:"قرأت هذا التحذير وشروط الاستخدام وأوافق عليها.",start:"ابدأ",demo:"نسخة تجريبية. يجب أن يراجع طبيب المحتوى قبل الإطلاق.",
@@ -69,75 +120,163 @@ em:"🚨 طوارئ",country:"بلدك",call:"📞 اتصل بالطوارئ: ",
 what:"ماذا يحدث؟",danger:"هل هناك خطر حولك (حريق، طريق، كهرباء)؟ ابتعد إلى مكان آمن أولاً.",since:"الوقت منذ البداية",nomed:"💊 لا تعطِ أي دواء. انتظر رأي طبيب حقيقي.",recall:"📞 اتصل مجدداً: ",summ:"عرض الملخص لفريق الإسعاف",chg:"تغيير الحالة",
 sh:"📋 ملخص لتعرضه على فريق الإسعاف",inc:"الحالة",el:"الوقت المنقضي",done:"الإجراءات",steps:" خطوات متبعة",add:"أضف العمر والحساسية والأدوية الحالية في أقرب وقت.",
 prem:"✨ اشترك في My AI Doctor بريميوم",pf:"سجل صحي، وضع العائلة، ملخصات PDF، مزيد من الحالات.",pp:"9.99 $",per:" / شهرياً",free:"تجربة مجانية لمدة 7 أيام",cancel:"، ويمكن الإلغاء في أي وقت.",trial:"ابدأ التجربة المجانية",stripe:"دفع آمن عبر Stripe. التطبيق لا يجمع بياناتك البنكية أبداً.",fin:"إنهاء",
-ok:"🎉 تم تفعيل التجربة المجانية",okp:"هذه نسخة تجريبية: لم يتم أي دفع. في النسخة الحقيقية ستدير Stripe التجربة والاشتراك الشهري.",home:"العودة للرئيسية",shT:"📣 ادعُ أصدقاءك",shP:"يحصل صديقك على شهر مجاني، وتحصل أنت على شهر مجاني عند اشتراكه. كلما زاد عدد المستعدين، أنقذنا أرواحاً أكثر.",shCard:"أنا مستعد للتصرف أثناء انتظار الطوارئ.",shCode:"رمز الدعوة الخاص بك",shShare:"📤 مشاركة",shCopy:"📋 نسخ الرسالة",shCopied:"✓ تم النسخ",shR:"الأصدقاء المسجلون برمزك: 0 (تجريبي)",shMsg:"جرّب My AI Doctor: خطوات الإسعافات الأولية الصحيحة أثناء انتظار الطوارئ. تجربة مجانية 7 أيام مع رمزي"}
+ok:"🎉 تم تفعيل التجربة المجانية",okp:"هذه نسخة تجريبية: لم يتم أي دفع. في النسخة الحقيقية ستدير Stripe التجربة والاشتراك الشهري.",home:"العودة للرئيسية",
+shT:"📣 ادعُ أصدقاءك",shP:"يحصل صديقك على شهر مجاني، وتحصل أنت على شهر مجاني عند اشتراكه. كلما زاد عدد المستعدين، أنقذنا أرواحاً أكثر.",shCard:"أنا مستعد للتصرف أثناء انتظار الطوارئ.",shCode:"رمز الدعوة الخاص بك",shShare:"📤 مشاركة",shCopy:"📋 نسخ الرسالة",shCopied:"✓ تم النسخ",shR:"الأصدقاء المسجلون برمزك: 0 (تجريبي)",shMsg:"جرّب My AI Doctor: خطوات الإسعافات الأولية الصحيحة أثناء انتظار الطوارئ. تجربة مجانية 7 أيام مع رمزي",
+pwTitle:"انتهت فترة التجربة المجانية",pwSub:"استمر في إنقاذ الأرواح — افتح الوصول الكامل.",pwDaysLeft:"الأيام المتبقية",pwSub2:"اختر طريقة إلغاء القفل:",pwCard:"💳 الاشتراك — 9.99 $ / شهر",pwCardSub:"Apple Pay · Google Pay · بطاقة بنكية",pwOr:"أو",pwPwd:"🔑 أدخل كلمة مرور الوصول",pwPwdPh:"كلمة المرور",pwPwdBtn:"فتح القفل",pwPwdErr:"كلمة المرور غير صحيحة. حاول مرة أخرى.",pwPwdOk:"✅ تم فتح الوصول!",pwTrialLeft:"لديك",pwTrialDays:"يوم(أيام) متبقية من التجربة",pwPaypal:"PayPal",pwApple:"Apple Pay",pwGoogle:"Google Pay",pwCarte:"بطاقة بنكية"}
 };
 var I={
 burn:{t:{fr:"🔥 Brûlure",en:"🔥 Burn",ar:"🔥 حرق"},s:{
-fr:["Éloignez la personne de la source de chaleur.","Refroidissez sous l’eau courante fraîche (pas glacée) pendant 10 à 20 minutes.","Retirez bagues, montres et vêtements non collés à la peau, avant que ça gonfle.","Couvrez avec un film alimentaire propre ou une compresse stérile, sans serrer.","Ne percez pas les cloques. N’appliquez ni glace, ni beurre, ni dentifrice."],
+fr:["Éloignez la personne de la source de chaleur.","Refroidissez sous l'eau courante fraîche (pas glacée) pendant 10 à 20 minutes.","Retirez bagues, montres et vêtements non collés à la peau, avant que ça gonfle.","Couvrez avec un film alimentaire propre ou une compresse stérile, sans serrer.","Ne percez pas les cloques. N'appliquez ni glace, ni beurre, ni dentifrice."],
 en:["Move the person away from the heat source.","Cool under cool running water (not ice-cold) for 10 to 20 minutes.","Remove rings, watches and clothing not stuck to the skin, before swelling starts.","Cover loosely with clean cling film or a sterile dressing.","Do not pop blisters. Do not apply ice, butter or toothpaste."],
 ar:["أبعد الشخص عن مصدر الحرارة.","برّد المكان بماء جارٍ بارد (وليس مثلجاً) لمدة 10 إلى 20 دقيقة.","انزع الخواتم والساعات والملابس غير الملتصقة بالجلد قبل أن يحدث التورم.","غطِّ بغلاف بلاستيكي نظيف أو ضمادة معقمة دون شد.","لا تفقأ الفقاعات. لا تضع ثلجاً أو زبدة أو معجون أسنان."]}},
 bleed:{t:{fr:"🩸 Saignement important",en:"🩸 Heavy bleeding",ar:"🩸 نزيف شديد"},s:{
-fr:["Allongez la personne si possible.","Appuyez fort et directement sur la plaie avec un linge propre ou la main gantée.","Ne retirez pas le linge s’il se remplit : ajoutez-en un par-dessus et continuez d’appuyer.","Si un objet est planté dans la plaie, ne le retirez pas.","Gardez la personne au chaud et parlez-lui pour surveiller son état."],
+fr:["Allongez la personne si possible.","Appuyez fort et directement sur la plaie avec un linge propre ou la main gantée.","Ne retirez pas le linge s'il se remplit : ajoutez-en un par-dessus et continuez d'appuyer.","Si un objet est planté dans la plaie, ne le retirez pas.","Gardez la personne au chaud et parlez-lui pour surveiller son état."],
 en:["Lay the person down if possible.","Press firmly and directly on the wound with a clean cloth or a gloved hand.","Do not remove the cloth if it soaks through: add another on top and keep pressing.","If an object is stuck in the wound, do not remove it.","Keep the person warm and talk to them to monitor their condition."],
 ar:["أرقد الشخص إن أمكن.","اضغط بقوة ومباشرة على الجرح بقطعة قماش نظيفة أو بيد مغطاة بقفاز.","لا تزل القماشة إذا امتلأت بالدم: ضع أخرى فوقها واستمر بالضغط.","إذا كان هناك جسم عالق في الجرح فلا تنزعه.","حافظ على دفء الشخص وتحدث معه لمراقبة حالته."]}},
 choke:{t:{fr:"😮 Étouffement (adulte)",en:"😮 Choking (adult)",ar:"😮 اختناق (بالغ)"},s:{
-fr:["Demandez : « Vous vous étouffez ? ». Si elle peut tousser ou parler, encouragez-la à tousser.","Si elle ne peut ni parler ni respirer : donnez 5 claques dans le dos, entre les omoplates.","Puis 5 compressions abdominales : poing au-dessus du nombril, tirez vers vous et vers le haut.","Alternez 5 claques et 5 compressions jusqu’à l’expulsion ou l’arrivée des secours.","Si la personne perd connaissance, allongez-la et commencez la réanimation (RCP)."],
-en:["Ask: “Are you choking?” If they can cough or speak, encourage them to keep coughing.","If they cannot speak or breathe: give 5 back blows between the shoulder blades.","Then 5 abdominal thrusts: fist above the navel, pull inward and upward.","Alternate 5 back blows and 5 thrusts until the object comes out or help arrives.","If the person becomes unconscious, lay them down and start CPR."],
+fr:["Demandez : « Vous vous étouffez ? ». Si elle peut tousser ou parler, encouragez-la à tousser.","Si elle ne peut ni parler ni respirer : donnez 5 claques dans le dos, entre les omoplates.","Puis 5 compressions abdominales : poing au-dessus du nombril, tirez vers vous et vers le haut.","Alternez 5 claques et 5 compressions jusqu'à l'expulsion ou l'arrivée des secours.","Si la personne perd connaissance, allongez-la et commencez la réanimation (RCP)."],
+en:["Ask: "Are you choking?" If they can cough or speak, encourage them to keep coughing.","If they cannot speak or breathe: give 5 back blows between the shoulder blades.","Then 5 abdominal thrusts: fist above the navel, pull inward and upward.","Alternate 5 back blows and 5 thrusts until the object comes out or help arrives.","If the person becomes unconscious, lay them down and start CPR."],
 ar:["اسأل: «هل تختنق؟». إذا استطاع السعال أو الكلام فشجعه على السعال.","إذا لم يستطع الكلام أو التنفس: وجّه 5 ضربات على الظهر بين لوحي الكتف.","ثم 5 ضغطات على البطن: قبضة فوق السرة واسحب نحوك وإلى الأعلى.","بدّل بين 5 ضربات و5 ضغطات حتى يخرج الجسم أو تصل الإسعافات.","إذا فقد الشخص وعيه فأرقده وابدأ الإنعاش القلبي الرئوي."]}},
 faint:{t:{fr:"😵 Malaise / inconscient",en:"😵 Fainting / unconscious",ar:"😵 إغماء / فقدان الوعي"},s:{
 fr:["Secouez doucement les épaules et parlez fort : répond-elle ?","Sans réponse : basculez la tête en arrière et regardez la poitrine pendant 10 secondes.","Elle respire normalement : placez-la sur le côté (position latérale de sécurité).","Elle ne respire pas ou mal : commencez les compressions au centre de la poitrine, 100 à 120 par minute, bras tendus, en enfonçant de 5 à 6 cm.","Suivez les instructions des secours au téléphone et utilisez un défibrillateur (DAE) si disponible."],
-en:["Gently shake the shoulders and speak loudly: do they respond?","No response: tilt the head back and watch the chest for 10 seconds.","Breathing normally: place them on their side (recovery position).","Not breathing or breathing abnormally: start chest compressions at the center of the chest, 100 to 120 per minute, arms straight, pressing 5 to 6 cm deep.","Follow the dispatcher’s instructions by phone and use a defibrillator (AED) if available."],
+en:["Gently shake the shoulders and speak loudly: do they respond?","No response: tilt the head back and watch the chest for 10 seconds.","Breathing normally: place them on their side (recovery position).","Not breathing or breathing abnormally: start chest compressions at the center of the chest, 100 to 120 per minute, arms straight, pressing 5 to 6 cm deep.","Follow the dispatcher's instructions by phone and use a defibrillator (AED) if available."],
 ar:["هزّ الكتفين برفق وتحدث بصوت عالٍ: هل يستجيب؟","دون استجابة: أمل الرأس إلى الخلف وراقب الصدر لمدة 10 ثوانٍ.","إذا كان يتنفس بشكل طبيعي: ضعه على جنبه (وضعية الإفاقة).","إذا لم يتنفس أو كان تنفسه غير طبيعي: ابدأ الضغطات في وسط الصدر، من 100 إلى 120 في الدقيقة، بذراعين مستقيمتين وبعمق 5 إلى 6 سم.","اتبع تعليمات الطوارئ عبر الهاتف واستخدم جهاز الصدمات (AED) إن توفر."]}},
-asthma:{t:{fr:"🌬️ Crise d’asthme",en:"🌬️ Asthma attack",ar:"🌬️ نوبة ربو"},s:{
-fr:["Faites asseoir la personne, le dos droit. Ne l’allongez pas.","Gardez votre calme et rassurez-la : respirer lentement aide.","Si elle a son propre inhalateur de secours prescrit, aidez-la à l’utiliser exactement comme son médecin le lui a indiqué.","Desserrez les vêtements autour du cou et de la poitrine, ouvrez une fenêtre.","Si elle ne peut plus parler, devient bleutée ou perd connaissance : c’est une urgence vitale, restez au téléphone avec les secours."],
+asthma:{t:{fr:"🌬️ Crise d'asthme",en:"🌬️ Asthma attack",ar:"🌬️ نوبة ربو"},s:{
+fr:["Faites asseoir la personne, le dos droit. Ne l'allongez pas.","Gardez votre calme et rassurez-la : respirer lentement aide.","Si elle a son propre inhalateur de secours prescrit, aidez-la à l'utiliser exactement comme son médecin le lui a indiqué.","Desserrez les vêtements autour du cou et de la poitrine, ouvrez une fenêtre.","Si elle ne peut plus parler, devient bleutée ou perd connaissance : c'est une urgence vitale, restez au téléphone avec les secours."],
 en:["Sit the person upright. Do not lay them down.","Stay calm and reassure them: slow breathing helps.","If they have their own prescribed reliever inhaler, help them use it exactly as their doctor instructed.","Loosen clothing around the neck and chest, open a window.","If they can no longer speak, turn bluish or lose consciousness: this is life-threatening, stay on the phone with emergency services."],
 ar:["أجلس الشخص بظهر مستقيم ولا ترقده.","حافظ على هدوئك وطمئنه: التنفس البطيء يساعد.","إذا كان لديه بخاخ الإسعاف الخاص به والموصوف له، فساعده على استخدامه تماماً كما أرشده طبيبه.","أرخِ الملابس حول الرقبة والصدر وافتح نافذة.","إذا لم يعد قادراً على الكلام أو ازرقّ لونه أو فقد وعيه: فالحالة تهدد الحياة، ابقَ على الهاتف مع الطوارئ."]}},
 fract:{t:{fr:"🦴 Fracture / entorse",en:"🦴 Fracture / sprain",ar:"🦴 كسر / التواء"},s:{
-fr:["Ne bougez pas la personne, surtout en cas de chute, de douleur au cou ou au dos.","Ne tentez pas de remettre l’os en place. Gardez le membre dans la position où il se trouve.","Calez le membre avec des vêtements roulés ou des coussins pour qu’il ne bouge pas.","Appliquez du froid (glace enveloppée dans un linge) 20 minutes maximum, jamais directement sur la peau.","Si l’os est visible, couvrez la plaie avec un linge propre sans appuyer sur l’os."],
+fr:["Ne bougez pas la personne, surtout en cas de chute, de douleur au cou ou au dos.","Ne tentez pas de remettre l'os en place. Gardez le membre dans la position où il se trouve.","Calez le membre avec des vêtements roulés ou des coussins pour qu'il ne bouge pas.","Appliquez du froid (glace enveloppée dans un linge) 20 minutes maximum, jamais directement sur la peau.","Si l'os est visible, couvrez la plaie avec un linge propre sans appuyer sur l'os."],
 en:["Do not move the person, especially after a fall or with neck or back pain.","Do not try to put the bone back in place. Keep the limb in the position it is in.","Support the limb with rolled clothing or cushions so it cannot move.","Apply cold (ice wrapped in a cloth) for 20 minutes at most, never directly on the skin.","If bone is visible, cover the wound with a clean cloth without pressing on the bone."],
 ar:["لا تحرك الشخص، خصوصاً بعد السقوط أو عند وجود ألم في الرقبة أو الظهر.","لا تحاول إعادة العظم إلى مكانه. أبقِ الطرف في وضعه كما هو.","ثبّت الطرف بملابس ملفوفة أو وسائد حتى لا يتحرك.","ضع كمادة باردة (ثلج ملفوف بقطعة قماش) لمدة 20 دقيقة كحد أقصى، وليس مباشرة على الجلد.","إذا ظهر العظم فغطِّ الجرح بقماش نظيف دون الضغط على العظم."]}},
 poison:{t:{fr:"☠️ Intoxication / empoisonnement",en:"☠️ Poisoning",ar:"☠️ تسمم"},s:{
-fr:["Éloignez la personne et les autres de la substance. Aérez si ce sont des fumées ou du gaz.","Identifiez le produit, la quantité et l’heure. Gardez l’emballage pour les secours.","Ne faites pas vomir la personne. Ne donnez ni lait, ni eau, ni contrepoison sans avis médical.","Produit sur la peau ou dans les yeux : rincez abondamment à l’eau tiède pendant 15 minutes.","Si elle est inconsciente mais respire, placez-la sur le côté. Surveillez sa respiration jusqu’aux secours."],
+fr:["Éloignez la personne et les autres de la substance. Aérez si ce sont des fumées ou du gaz.","Identifiez le produit, la quantité et l'heure. Gardez l'emballage pour les secours.","Ne faites pas vomir la personne. Ne donnez ni lait, ni eau, ni contrepoison sans avis médical.","Produit sur la peau ou dans les yeux : rincez abondamment à l'eau tiède pendant 15 minutes.","Si elle est inconsciente mais respire, placez-la sur le côté. Surveillez sa respiration jusqu'aux secours."],
 en:["Move the person and others away from the substance. Ventilate if it is fumes or gas.","Identify the product, the amount and the time. Keep the packaging for responders.","Do not make the person vomit. Do not give milk, water or any antidote without medical advice.","Product on skin or in eyes: rinse with plenty of lukewarm water for 15 minutes.","If unconscious but breathing, place them on their side. Monitor breathing until help arrives."],
 ar:["أبعد الشخص والآخرين عن المادة. هوِّ المكان إذا كانت أبخرة أو غازاً.","حدد المنتج والكمية والوقت. احتفظ بالعبوة لتسليمها للإسعاف.","لا تُجبر الشخص على التقيؤ. لا تعطه حليباً أو ماءً أو أي ترياق دون استشارة طبية.","إذا لامس المنتج الجلد أو العينين: اشطف بكمية كبيرة من الماء الفاتر لمدة 15 دقيقة.","إذا كان فاقداً للوعي لكنه يتنفس فضعه على جنبه وراقب تنفسه حتى وصول الإسعاف."]}},
-infant:{t:{fr:"👶 Étouffement d’un bébé (moins d’1 an)",en:"👶 Choking baby (under 1 year)",ar:"👶 اختناق رضيع (أقل من سنة)"},s:{
-fr:["Allongez le bébé à plat ventre sur votre avant-bras, tête plus basse que le corps, en soutenant sa mâchoire.","Donnez 5 claques fermes mais mesurées dans le dos, entre les omoplates.","Retournez-le sur le dos, tête plus basse, et faites 5 compressions au milieu de la poitrine avec deux doigts. Pas de compressions sur le ventre.","Alternez 5 claques et 5 compressions jusqu’à ce que l’objet sorte ou que les secours arrivent.","S’il perd connaissance, commencez la réanimation adaptée au bébé en suivant les instructions des secours au téléphone."],
-en:["Lay the baby face down along your forearm, head lower than the body, supporting the jaw.","Give 5 firm but controlled blows on the back between the shoulder blades.","Turn the baby face up, head lower, and give 5 compressions at the center of the chest with two fingers. No abdominal thrusts.","Alternate 5 back blows and 5 chest compressions until the object comes out or help arrives.","If the baby becomes unconscious, start infant CPR following the dispatcher’s instructions by phone."],
+infant:{t:{fr:"👶 Étouffement d'un bébé (moins d'1 an)",en:"👶 Choking baby (under 1 year)",ar:"👶 اختناق رضيع (أقل من سنة)"},s:{
+fr:["Allongez le bébé à plat ventre sur votre avant-bras, tête plus basse que le corps, en soutenant sa mâchoire.","Donnez 5 claques fermes mais mesurées dans le dos, entre les omoplates.","Retournez-le sur le dos, tête plus basse, et faites 5 compressions au milieu de la poitrine avec deux doigts. Pas de compressions sur le ventre.","Alternez 5 claques et 5 compressions jusqu'à ce que l'objet sorte ou que les secours arrivent.","S'il perd connaissance, commencez la réanimation adaptée au bébé en suivant les instructions des secours au téléphone."],
+en:["Lay the baby face down along your forearm, head lower than the body, supporting the jaw.","Give 5 firm but controlled blows on the back between the shoulder blades.","Turn the baby face up, head lower, and give 5 compressions at the center of the chest with two fingers. No abdominal thrusts.","Alternate 5 back blows and 5 chest compressions until the object comes out or help arrives.","If the baby becomes unconscious, start infant CPR following the dispatcher's instructions by phone."],
 ar:["ضع الرضيع على بطنه على ساعدك، ورأسه أخفض من جسمه، مع دعم فكه.","وجّه 5 ضربات قوية لكن مضبوطة على الظهر بين لوحي الكتف.","اقلبه على ظهره ورأسه منخفض، وأعطِ 5 ضغطات في منتصف الصدر بإصبعين. لا ضغطات على البطن.","بدّل بين 5 ضربات و5 ضغطات حتى يخرج الجسم أو تصل الإسعافات.","إذا فقد وعيه فابدأ الإنعاش المناسب للرضع باتباع تعليمات الطوارئ عبر الهاتف."]}}
 };
 var st={code:"AID-"+Math.random().toString(36).slice(2,6).toUpperCase(),scr:"home",ok:false,c:"AE",inc:null,t:0,iv:null,l:"fr"};
 var app=document.getElementById("app");
 function shareMsg(){return T[st.l].shMsg+" "+st.code+" "+location.href}
 function fmt(t){var m=Math.floor(t/60),s=t%60;return m+":"+(s<10?"0":"")+s}
-function go(s){st.scr=s;clearInterval(st.iv);render()}
+function go(s){
+  // Guard: if trial expired and not unlocked, redirect to paywall (except paywall itself)
+  if(s!=="paywall" && s!=="home" && trialExpired()){s="paywall";}
+  st.scr=s;clearInterval(st.iv);render();
+}
 function render(){
  var L=T[st.l],n=NUM[st.c],h="";
+ var daysLeft=getDaysLeft();
+ var expired=trialExpired();
  document.documentElement.lang=st.l;document.documentElement.dir=st.l==="ar"?"rtl":"ltr";
  document.getElementById("lg").innerHTML=[["fr","FR"],["en","EN"],["ar","عربي"]].map(function(x){return "<button data-l='"+x[0]+"' class='"+(st.l===x[0]?"on":"")+"'>"+x[1]+"</button>"}).join("");
- if(st.scr==="home"){
-  h="<h1>🩺 My <span class='logo'>AI Doctor</span></h1><p class='mu'>"+L.sub+"</p><div class='card'><b>"+L.how+"</b><ol><li>"+L.h1+"</li><li>"+L.h2+"</li><li>"+L.h3+"</li></ol></div><div class='warn'>⚠️ "+L.disc+"</div>"+
-  "<label class='chk'><input type='checkbox' id='ck'"+(st.ok?" checked":"")+"> <span>"+L.acc+"</span></label><button class='pri' id='go'"+(st.ok?"":" disabled")+">"+L.start+"</button><button class='ghost' id='shr'>"+L.shT+"</button><p class='foot'>"+L.demo+"</p>";
+
+ // ── PAYWALL SCREEN ──
+ if(st.scr==="paywall"){
+  var pct = Math.round((TRIAL_DAYS - daysLeft) / TRIAL_DAYS * 100);
+  h="<div class='paywall'>"
+   +"<div class='paywall-icon'>🩺</div>"
+   +"<div class='trial-badge'>My AI Doctor Premium</div>"
+   +"<h2 style='margin:8px 0 4px'>"+L.pwTitle+"</h2>"
+   +"<p class='mu' style='margin:0 0 16px;font-size:15px'>"+L.pwSub+"</p>"
+   +"<p style='font-size:14px;font-weight:600;margin:0 0 6px'>"+L.pwSub2+"</p>"
+   // Payment options
+   +"<div class='pay-opts'>"
+   +"<button class='pay-btn' id='pay-apple'><span class='ico'>🍎</span><span class='lbl'>"+L.pwApple+"<small>"+L.pwCardSub+"</small></span></button>"
+   +"<button class='pay-btn' id='pay-google'><span class='ico'>🤖</span><span class='lbl'>"+L.pwGoogle+"<small>"+L.pwCardSub+"</small></span></button>"
+   +"<button class='pay-btn' id='pay-paypal'><span class='ico'>🅿️</span><span class='lbl'>PayPal<small>paypal.com</small></span></button>"
+   +"<button class='pay-btn' id='pay-card'><span class='ico'>💳</span><span class='lbl'>"+L.pwCarte+"<small>Visa · Mastercard · Amex</small></span></button>"
+   +"</div>"
+   +"<div class='divider'>"+L.pwOr+"</div>"
+   // Password unlock
+   +"<p style='font-weight:600;margin:0 0 6px'>"+L.pwPwd+"</p>"
+   +"<input type='password' id='pwd-inp' placeholder='"+L.pwPwdPh+"'>"
+   +"<div class='err' id='pwd-err'></div>"
+   +"<button class='pri' id='pwd-btn'>"+L.pwPwdBtn+"</button>"
+   +"</div>";
+
+ }else if(st.scr==="home"){
+  // Show trial banner if still active
+  var banner="";
+  if(!isUnlocked() && daysLeft>0){
+   var pct2=Math.round((TRIAL_DAYS-daysLeft)/TRIAL_DAYS*100);
+   banner="<div class='card' style='text-align:center;padding:12px'>"
+    +"<div style='font-size:13px;font-weight:600;color:var(--pr)'>✨ "+L.pwTrialLeft+" <b>"+daysLeft+"</b> "+L.pwTrialDays+"</div>"
+    +"<div class='trial-bar'><div class='trial-bar-fill' style='width:"+pct2+"%'></div></div>"
+    +"</div>";
+  }else if(isUnlocked()){
+   banner="<div style='text-align:center;font-size:13px;color:var(--pr);padding:4px 0 8px'>✅ Premium actif</div>";
+  }
+  h="<h1>🩺 My <span class='logo'>AI Doctor</span></h1><p class='mu'>"+L.sub+"</p>"+banner
+   +"<div class='card'><b>"+L.how+"</b><ol><li>"+L.h1+"</li><li>"+L.h2+"</li><li>"+L.h3+"</li></ol></div>"
+   +"<div class='warn'>⚠️ "+L.disc+"</div>"
+   +"<label class='chk'><input type='checkbox' id='ck'"+(st.ok?" checked":"+")+"> <span>"+L.acc+"</span></label>"
+   +"<button class='pri' id='go'"+(st.ok?"":" disabled")+">"+L.start+"</button>"
+   +"<button class='ghost' id='shr'>"+L.shT+"</button>"
+   +"<p class='foot'>"+L.demo+"</p>";
  }else if(st.scr==="sos"){
-  h="<h2>"+L.em+"</h2><label class='mu'>"+L.country+"</label><select id='ct'>"+Object.keys(CT).map(function(k){return "<option value='"+k+"'"+(k===st.c?" selected":"")+">"+CT[k][st.l]+"</option>"}).join("")+"</select>"+
-  "<a href='tel:"+n+"'><button class='sos'>"+L.call+"<span dir='ltr'>"+n+"</span></button></a><p class='mu' style='font-size:14px'>"+L.callnote+"</p><button class='pri' id='nx'>"+L.called+"</button><button class='ghost' id='bk'>"+L.back+"</button>";
+  h="<h2>"+L.em+"</h2><label class='mu'>"+L.country+"</label><select id='ct'>"+Object.keys(CT).map(function(k){return "<option value='"+k+"'"+(k===st.c?" selected":"")+">"+CT[k][st.l]+"</option>"}).join("")+"</select>"
+   +"<a href='tel:"+n+"'><button class='sos'>"+L.call+"<span dir='ltr'>"+n+"</span></button></a><p class='mu' style='font-size:14px'>"+L.callnote+"</p>"
+   +"<button class='pri' id='nx'>"+L.called+"</button><button class='ghost' id='bk'>"+L.back+"</button>";
  }else if(st.scr==="pick"){
-  h="<h2>"+L.what+"</h2>"+Object.keys(I).map(function(k){return "<button class='opt' data-k='"+k+"'>"+I[k].t[st.l]+"</button>"}).join("")+"<div class='warn'>"+L.danger+"</div><button class='ghost' id='bk'>"+L.back+"</button>";
+  h="<h2>"+L.what+"</h2>"+Object.keys(I).map(function(k){return "<button class='opt' data-k='"+k+"'>"+I[k].t[st.l]+"</button>"}).join("")
+   +"<div class='warn'>"+L.danger+"</div><button class='ghost' id='bk'>"+L.back+"</button>";
  }else if(st.scr==="steps"){
   var d=I[st.inc];
-  h="<h2>"+d.t[st.l]+"</h2><div class='card'><div class='mu' style='text-align:center'>"+L.since+"</div><div class='timer' id='tm'>"+fmt(st.t)+"</div></div><div class='card'><ol>"+d.s[st.l].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ol></div>"+
-  "<div class='warn'>"+L.nomed+"<br>"+L.disc+"</div><a href='tel:"+n+"'><button class='sos'>"+L.recall+"<span dir='ltr'>"+n+"</span></button></a><button class='pri' id='sm'>"+L.summ+"</button><button class='ghost' id='bk'>"+L.chg+"</button>";
+  h="<h2>"+d.t[st.l]+"</h2><div class='card'><div class='mu' style='text-align:center'>"+L.since+"</div><div class='timer' id='tm'>"+fmt(st.t)+"</div></div>"
+   +"<div class='card'><ol>"+d.s[st.l].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ol></div>"
+   +"<div class='warn'>"+L.nomed+"<br>"+L.disc+"</div>"
+   +"<a href='tel:"+n+"'><button class='sos'>"+L.recall+"<span dir='ltr'>"+n+"</span></button></a>"
+   +"<button class='pri' id='sm'>"+L.summ+"</button><button class='ghost' id='bk'>"+L.chg+"</button>";
   st.iv=setInterval(function(){st.t++;var e=document.getElementById("tm");if(e)e.textContent=fmt(st.t)},1000);
  }else if(st.scr==="sum"){
-  h="<h2>"+L.sh+"</h2><div class='card'><p><b>"+L.inc+" :</b> "+I[st.inc].t[st.l]+"</p><p><b>"+L.el+" :</b> <span dir='ltr'>"+fmt(st.t)+"</span></p><p><b>"+L.done+" :</b> "+I[st.inc].s[st.l].length+L.steps+"</p><p class='mu' style='font-size:14px'>"+L.add+"</p></div>"+
-  "<div class='card'><b>"+L.prem+"</b><p class='mu'>"+L.pf+"</p><div class='price'>"+L.pp+"<span class='mu' style='font-size:15px;font-weight:400'>"+L.per+"</span></div><p>🎁 <b>"+L.free+"</b>"+L.cancel+"</p><button class='pri' id='tr'>"+L.trial+"</button><p class='foot' style='margin:6px 0 0'>"+L.stripe+"</p></div><button class='ghost' id='hm'>"+L.fin+"</button>";
+  h="<h2>"+L.sh+"</h2><div class='card'><p><b>"+L.inc+" :</b> "+I[st.inc].t[st.l]+"</p><p><b>"+L.el+" :</b> <span dir='ltr'>"+fmt(st.t)+"</span></p><p><b>"+L.done+" :</b> "+I[st.inc].s[st.l].length+L.steps+"</p><p class='mu' style='font-size:14px'>"+L.add+"</p></div>"
+   +"<div class='card'><b>"+L.prem+"</b><p class='mu'>"+L.pf+"</p><div class='price'>"+L.pp+"<span class='mu' style='font-size:15px;font-weight:400'>"+L.per+"</span></div><p>🎁 <b>"+L.free+"</b>"+L.cancel+"</p>"
+   +"<button class='pri' id='tr'>"+L.trial+"</button><p class='foot' style='margin:6px 0 0'>"+L.stripe+"</p></div>"
+   +"<button class='ghost' id='hm'>"+L.fin+"</button>";
  }else if(st.scr==="share"){
-  h="<h2>"+L.shT+"</h2><div class='pv'><div style='font-size:22px;font-weight:700'>🩺 My AI Doctor</div><p style='margin:8px 0 0'>"+L.shCard+"</p></div><p>"+L.shP+"</p><div class='mu' style='text-align:center'>"+L.shCode+"</div><div class='code'>"+st.code+"</div>"+
-  "<button class='pri' id='nat'>"+L.shShare+"</button><a class='wa' target='_blank' rel='noopener' href='https://wa.me/?text="+encodeURIComponent(shareMsg())+"'>WhatsApp</a><button class='opt' id='cp'>"+L.shCopy+"</button><p class='mu' style='text-align:center;font-size:14px'>"+L.shR+"</p><button class='ghost' id='bk'>"+L.back+"</button>";
+  h="<h2>"+L.shT+"</h2><div class='pv'><div style='font-size:22px;font-weight:700'>🩺 My AI Doctor</div><p style='margin:8px 0 0'>"+L.shCard+"</p></div>"
+   +"<p>"+L.shP+"</p><div class='mu' style='text-align:center'>"+L.shCode+"</div><div class='code'>"+st.code+"</div>"
+   +"<button class='pri' id='nat'>"+L.shShare+"</button>"
+   +"<a class='wa' target='_blank' rel='noopener' href='https://wa.me/?text="+encodeURIComponent(shareMsg())+"'>WhatsApp</a>"
+   +"<button class='opt' id='cp'>"+L.shCopy+"</button>"
+   +"<p class='mu' style='text-align:center;font-size:14px'>"+L.shR+"</p>"
+   +"<button class='ghost' id='bk'>"+L.back+"</button>";
  }else{
   h="<h2>"+L.ok+"</h2><p>"+L.okp+"</p><button class='pri' id='shr'>"+L.shT+"</button><button class='ghost' id='hm'>"+L.home+"</button>";
  }
  app.innerHTML=h;
  var q=function(i){return document.getElementById(i)};
+
+ // Paywall handlers
+ if(st.scr==="paywall"){
+  // Payment buttons (demo — show alert in real app connect Stripe/PayPal)
+  ["pay-apple","pay-google","pay-paypal","pay-card"].forEach(function(id){
+   var btn=q(id);
+   if(btn)btn.onclick=function(){
+    alert("💳 Dans la version réelle, le paiement Stripe s'ouvrirait ici.\n\nPour la démo, utilisez le mot de passe d'accès.");
+   };
+  });
+  // Password unlock
+  if(q("pwd-btn"))q("pwd-btn").onclick=function(){
+   var v=q("pwd-inp").value.trim();
+   if(v===UNLOCK_PWD){
+    unlock();
+    q("pwd-err").style.color="var(--pr)";
+    q("pwd-err").textContent=T[st.l].pwPwdOk;
+    setTimeout(function(){go("home")},1200);
+   }else{
+    q("pwd-err").style.color="var(--red)";
+    q("pwd-err").textContent=T[st.l].pwPwdErr;
+    q("pwd-inp").value="";
+   }
+  };
+  if(q("pwd-inp"))q("pwd-inp").onkeydown=function(e){if(e.key==="Enter")q("pwd-btn").click()};
+ }
+
  if(q("ck"))q("ck").onchange=function(){st.ok=this.checked;q("go").disabled=!st.ok};
  if(q("go"))q("go").onclick=function(){go("sos")};
  if(q("ct"))q("ct").onchange=function(){st.c=this.value;render()};
@@ -148,11 +287,14 @@ function render(){
  if(q("hm"))q("hm").onclick=function(){go("home")};
  if(q("shr"))q("shr").onclick=function(){go("share")};
  if(q("nat"))q("nat").onclick=function(){if(navigator.share){navigator.share({title:"My AI Doctor",text:shareMsg()}).catch(function(){})}else{q("cp").click()}};
- if(q("cp"))q("cp").onclick=function(){var b=this,m=shareMsg();try{navigator.clipboard.writeText(m).then(function(){b.textContent=L.shCopied})}catch(e){}b.textContent=L.shCopied};
+ if(q("cp"))q("cp").onclick=function(){var b=this,m=shareMsg();try{navigator.clipboard.writeText(m).then(function(){b.textContent=T[st.l].shCopied})}catch(e){}b.textContent=T[st.l].shCopied};
  [].forEach.call(document.querySelectorAll("[data-k]"),function(b){b.onclick=function(){st.inc=b.getAttribute("data-k");st.t=0;go("steps")}});
  [].forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){var keep=st.t;st.l=b.getAttribute("data-l");clearInterval(st.iv);render();st.t=keep}});
 }
-render();
+
+// Init: record first visit, check trial
+getInstallDate();
+if(trialExpired()){go("paywall");}else{render();}
 </script>
 </body>
 </html>
