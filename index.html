@@ -84,9 +84,49 @@ input[type=password]:focus,input[type=text]:focus{outline:none;border-color:var(
 .txt-row{display:flex;gap:8px;margin-top:10px;align-items:center}
 .txt-row input{margin:0;flex:1}
 .txt-row button{width:auto;margin:0;padding:12px 16px}
+/* Aesthetic & Animated Home */
+body{position:relative;overflow-x:hidden;min-height:100dvh}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.28;animation:orbFloat 12s ease-in-out infinite alternate}
+.orb1{width:260px;height:260px;background:var(--pr);top:-70px;right:-60px}
+.orb2{width:220px;height:220px;background:#0ea5e9;bottom:40px;left:-80px;animation-delay:-5s}
+@keyframes orbFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(18px,24px) scale(1.1)}}
+.fade-up{opacity:0;animation:fadeUp .55s cubic-bezier(.22,1,.36,1) forwards}
+.d1{animation-delay:.06s}.d2{animation-delay:.14s}.d3{animation-delay:.22s}.d4{animation-delay:.3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.hero{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:22px 18px 18px;margin:8px 0 14px;text-align:center;box-shadow:0 12px 32px rgba(10,30,45,.06);overflow:hidden}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--ai);color:var(--pr);border:1px solid var(--bd);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;margin-bottom:12px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:dotPulse 1.6s infinite}
+@keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.emblem-wrap{position:relative;width:72px;height:72px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.emblem-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--pr);opacity:.35;animation:ringPop 2.4s cubic-bezier(.2,0,.2,1) infinite}
+.emblem-ring2{animation-delay:1.2s}
+@keyframes ringPop{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.45);opacity:0}}
+.emblem{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pr),#0b7285);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(10,125,110,.3);animation:floatBeat 3s ease-in-out infinite}
+@keyframes floatBeat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.03)}}
+.hero h1{font-size:28px;letter-spacing:-.4px;margin:0 0 6px}
+.logo-grad{background:linear-gradient(135deg,var(--pr),#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ecg-wrap{margin:12px auto 2px;max-width:260px;height:30px;opacity:.85}
+.ecg-path{fill:none;stroke:var(--pr);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:320;stroke-dashoffset:320;animation:ecgDraw 2.6s linear infinite}
+@keyframes ecgDraw{0%{stroke-dashoffset:320;opacity:.3}20%{opacity:1}80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-320;opacity:.2}}
+.steps-box{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 6px 20px rgba(10,30,45,.04)}
+.step-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--bg);margin-top:8px;transition:transform .2s}
+.step-row:hover{transform:translateX(3px)}
+.step-num{width:34px;height:34px;flex-shrink:0;border-radius:12px;background:var(--ai);color:var(--pr);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.chk-card{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0;padding:12px 14px;background:var(--card);border:1.5px solid var(--bd);border-radius:16px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.chk-card.on{border-color:var(--pr);box-shadow:0 0 0 3px rgba(10,125,110,.12)}
+.chk-card input{margin-top:3px;accent-color:var(--pr);width:18px;height:18px;flex-shrink:0}
+.cta-glow{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--pr),#0b7285);box-shadow:0 10px 26px rgba(10,125,110,.32);transition:transform .2s cubic-bezier(.25,.46,.45,.94),box-shadow .2s}
+.cta-glow:not(:disabled):hover{transform:translateY(-2px) scale(1.015);box-shadow:0 14px 30px rgba(10,125,110,.4)}
+.cta-glow:not(:disabled):after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:shimmer 3.2s infinite}
+@keyframes shimmer{0%{left:-80%}40%,100%{left:140%}}
+button{transition:transform .15s,opacity .15s}
+button:not(:disabled):active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.orb,.fade-up,.live-dot,.emblem-ring,.emblem,.ecg-path,.cta-glow:after{animation:none!important;opacity:1!important}}
 </style>
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div></div>
 <main>
 <div class="lang" id="lg"></div>
 <div id="app"></div>
@@ -123,7 +163,7 @@ function trialExpired(){
 var NUM={"AE":"998","FR":"15","US":"911","TN":"190","DZ":"14","EU":"112"};
 var CT={AE:{fr:"Émirats arabes unis",en:"United Arab Emirates",ar:"الإمارات العربية المتحدة"},FR:{fr:"France",en:"France",ar:"فرنسا"},US:{fr:"USA / Canada",en:"USA / Canada",ar:"الولايات المتحدة / كندا"},TN:{fr:"Tunisie",en:"Tunisia",ar:"تونس"},DZ:{fr:"Algérie",en:"Algeria",ar:"الجزائر"},EU:{fr:"Autre (UE)",en:"Other (EU)",ar:"أخرى (الاتحاد الأوروبي)"}};
 var T={
-fr:{sub:"Votre assistant de premiers gestes, pendant que les secours arrivent.",how:"Comment ça marche",h1:"Parlez au micro à AI Doctor et expliquez le problème",h2:"Suivez les gestes vitaux des 7 premières minutes",h3:"Appelez immédiatement les secours physiques",
+fr:{sub:"Votre assistant de premiers gestes, pendant que les secours arrivent.",how:"Comment ça marche",h1:"Parlez au micro à AI Doctor et expliquez le problème",h2:"Suivez les gestes vitaux des 7 premières minutes",h3:"Appelez immédiatement les secours physiques",hLive:"Assistant Vocal 24/7 · 0–7 min",hPremOn:"✅ Accès Premium actif",
 disc:"My AI Doctor n'est pas un médecin et ne remplace pas les services d'urgence. Appelez les secours immédiatement. N'utilisez aucun médicament ou traitement avant la confirmation d'un vrai médecin.",
 acc:"J'ai lu et j'accepte cet avertissement ainsi que les conditions d'utilisation.",start:"Commencer — Parler à AI Doctor",demo:"Prototype de démonstration. Contenu à faire valider par un médecin avant lancement.",
 em:"🚨 Urgence",country:"Votre pays",call:"📞 Appeler les secours : ",callnote:"Appelez maintenant, puis revenez ici pour les gestes à faire en attendant. Vérifiez le numéro de votre pays.",called:"J'ai appelé, que faire ?",back:"Retour",
@@ -136,7 +176,7 @@ pwTitle:"Votre essai gratuit est terminé",pwSub:"Continuez à sauver des vies �
 // Voice page strings
 vTitle:"🎙️ Dialogue Vocal — AI Doctor",vWin:"⏱️ 7 premières minutes critiques",vWinSub:"Gestes immédiats avant l'arrivée du médecin",vMicIdle:"Appuyez sur le micro et expliquez ce qui fait mal ou l'accident",vMicOn:"🔴 Écoute en cours… Parlez, puis appuyez pour envoyer",vMicNo:"Micro non disponible sur ce navigateur — tapez votre message ci-dessous",vMicPerm:"Autorisez le microphone dans votre navigateur pour parler à AI Doctor.",vPh:"Ou écrivez votre problème ici…",vSend:"Envoyer",vTTSOn:"🔊 Voix ON",vTTSOff:"🔇 Muet",vReplay:"🔊 Réécouter",vProto:"📋 Ouvrir la fiche guidée",vManual:"📋 Liste des urgences",vNew:"🔄 Nouveau dialogue",vGreet:"Bonjour, je suis AI Doctor. Appuyez sur le micro et expliquez votre problème corporel ou l'accident. Je vous donne immédiatement les gestes à faire durant les 7 premières minutes en attendant l'arrivée d'un vrai médecin.",vWait:"⏳ Analyse...",vUserDesc:"Symptômes décrits",
 vChips:[["💔 Douleur poitrine","J'ai une forte douleur dans la poitrine"],["🔥 Brûlure","Je me suis brûlé"],["🩸 Saignement","Il y a un saignement important"],["😮 Étouffement","La personne s'étouffe"],["😵 Malaise","La personne s'est évanouie"],["🦴 Fracture / Chute","Je suis tombé et j'ai très mal"]]},
-en:{sub:"Your first-aid assistant while emergency services are on their way.",how:"How it works",h1:"Speak into the mic to AI Doctor and explain the problem",h2:"Follow life-saving steps for the first 7 minutes",h3:"Call physical emergency services immediately",
+en:{sub:"Your first-aid assistant while emergency services are on their way.",how:"How it works",h1:"Speak into the mic to AI Doctor and explain the problem",h2:"Follow life-saving steps for the first 7 minutes",h3:"Call physical emergency services immediately",hLive:"24/7 Voice Assistant · 0–7 min",hPremOn:"✅ Premium access active",
 disc:"My AI Doctor is not a doctor and does not replace emergency services. Call emergency services immediately. Do not use any medication or treatment before a real doctor confirms it.",
 acc:"I have read and accept this warning and the terms of use.",start:"Start — Talk to AI Doctor",demo:"Demo prototype. Content must be validated by a doctor before launch.",
 em:"🚨 Emergency",country:"Your country",call:"📞 Call emergency services: ",callnote:"Call now, then come back here for what to do while you wait. Check the number for your country.",called:"I've called, what now?",back:"Back",
@@ -148,7 +188,7 @@ shT:"📣 Invite friends",shP:"Your friend gets 1 free month, and so do you when
 pwTitle:"Your free trial has ended",pwSub:"Keep saving lives — unlock full access.",pwDaysLeft:"Days left",pwSub2:"Choose how to unlock:",pwCard:"💳 Subscribe — $9.99 / month",pwCardSub:"Apple Pay · Google Pay · Credit card",pwOr:"or",pwPwd:"🔑 Enter access password",pwPwdPh:"Password",pwPwdBtn:"Unlock",pwPwdErr:"Incorrect password. Try again.",pwPwdOk:"✅ Access unlocked!",pwTrialLeft:"You have",pwTrialDays:"day(s) of free trial left",pwPaypal:"PayPal",pwApple:"Apple Pay",pwGoogle:"Google Pay",pwCarte:"Credit card",payWait:"⏳ Opening secure checkout…",payNeedCfg:"⚙️ Server payment ready: just add your key/link in Vercel Environment Variables (",payNeedCfg2:") without ever exposing bank details in code. Demo password: 1980.",payErr:"Unable to open checkout right now.",paySubOk:"🎉 Payment confirmed! Full My AI Doctor Premium access is now unlocked.",payPpBtn:"🅿️ Pay with PayPal",
 vTitle:"🎙️ Voice Dialogue — AI Doctor",vWin:"⏱️ Critical first 7 minutes",vWinSub:"Immediate steps before a real doctor arrives",vMicIdle:"Tap the mic and explain where it hurts or what happened",vMicOn:"🔴 Listening… Speak now, then tap to send",vMicNo:"Microphone unavailable in this browser — type your message below",vMicPerm:"Please allow microphone access in your browser to talk to AI Doctor.",vPh:"Or type your symptoms here…",vSend:"Send",vTTSOn:"🔊 Voice ON",vTTSOff:"🔇 Muted",vReplay:"🔊 Replay",vProto:"📋 Open guided checklist",vManual:"📋 Incident list",vNew:"🔄 New chat",vGreet:"Hello, I am AI Doctor. Tap the microphone and explain your physical problem or accident. I will immediately guide you on what to do in the first 7 minutes while waiting for a real doctor.",vWait:"⏳ Analyzing...",vUserDesc:"Reported symptoms",
 vChips:[["💔 Chest pain","I have severe chest pain"],["🔥 Burn","I got burned"],["🩸 Bleeding","There is heavy bleeding"],["😮 Choking","Someone is choking"],["😵 Fainting","Someone fainted"],["🦴 Fall / Fracture","I fell and have severe pain"]]},
-ar:{sub:"مساعدك للإسعافات الأولية أثناء انتظار وصول الطوارئ.",how:"كيف يعمل",h1:"تحدث بالميكروفون مع AI Doctor واشرح الحالة",h2:"اتبع الخطوات المنقذة للحياة في أول 7 دقائق",h3:"اتصل فوراً بالإسعاف والطبيب الحقيقي",
+ar:{sub:"مساعدك للإسعافات الأولية أثناء انتظار وصول الطوارئ.",how:"كيف يعمل",h1:"تحدث بالميكروفون مع AI Doctor واشرح الحالة",h2:"اتبع الخطوات المنقذة للحياة في أول 7 دقائق",h3:"اتصل فوراً بالإسعاف والطبيب الحقيقي",hLive:"مساعد صوتي 24/7 · أول 7 دقائق",hPremOn:"✅ الوصول المميز مفعل",
 disc:"تطبيق My AI Doctor ليس طبيباً ولا يغني عن خدمات الطوارئ. اتصل بالطوارئ فوراً. لا تستخدم أي دواء أو علاج قبل تأكيد طبيب حقيقي.",
 acc:"قرأت هذا التحذير وشروط الاستخدام وأوافق عليها.",start:"ابدأ — تحدث إلى AI Doctor",demo:"نسخة تجريبية. يجب أن يراجع طبيب المحتوى قبل الإطلاق.",
 em:"🚨 طوارئ",country:"بلدك",call:"📞 اتصل بالطوارئ: ",callnote:"اتصل الآن ثم عد إلى هنا لمعرفة ما يجب فعله أثناء الانتظار. تحقق من رقم بلدك.",called:"اتصلت، ماذا أفعل الآن؟",back:"رجوع",
@@ -629,20 +669,31 @@ function render(){
   var banner="";
   if(!isUnlocked() && daysLeft>0){
    var pct2=Math.round((TRIAL_DAYS-daysLeft)/TRIAL_DAYS*100);
-   banner="<div class='card' style='text-align:center;padding:12px'>"
+   banner="<div class='card fade-up d1' style='text-align:center;padding:12px;margin:10px 0'>"
     +"<div style='font-size:13px;font-weight:600;color:var(--pr)'>✨ "+L.pwTrialLeft+" <b>"+daysLeft+"</b> "+L.pwTrialDays+"</div>"
     +"<div class='trial-bar'><div class='trial-bar-fill' style='width:"+pct2+"%'></div></div>"
     +"</div>";
   }else if(isUnlocked()){
-   banner="<div style='text-align:center;font-size:13px;color:var(--pr);padding:4px 0 8px'>✅ Premium actif</div>";
+   banner="<div class='fade-up d1' style='text-align:center;font-size:13px;font-weight:600;color:var(--pr);padding:2px 0 8px'>"+L.hPremOn+"</div>";
   }
-  h="<h1>🩺 My <span class='logo'>AI Doctor</span></h1><p class='mu'>"+L.sub+"</p>"+banner
-   +"<div class='card'><b>"+L.how+"</b><ol><li>"+L.h1+"</li><li>"+L.h2+"</li><li>"+L.h3+"</li></ol></div>"
-   +"<div class='warn'>⚠️ "+L.disc+"</div>"
-   +"<label class='chk'><input type='checkbox' id='ck'"+(st.ok?" checked":"")+"> <span>"+L.acc+"</span></label>"
-   +"<button class='pri' id='go'"+(st.ok?"":" disabled")+">🎙️ "+L.start+"</button>"
-   +"<button class='ghost' id='shr'>"+L.shT+"</button>"
-   +"<p class='foot'>"+L.demo+"</p>";
+  h="<div class='hero fade-up'>"
+   +"<div class='hero-badge'><span class='live-dot'></span>"+L.hLive+"</div>"
+   +"<div class='emblem-wrap'><div class='emblem-ring'></div><div class='emblem-ring emblem-ring2'></div><div class='emblem'>🩺</div></div>"
+   +"<h1>My <span class='logo-grad'>AI Doctor</span></h1>"
+   +"<p class='mu' style='margin:0;font-size:15px'>"+L.sub+"</p>"
+   +"<svg class='ecg-wrap' viewBox='0 0 260 36' aria-hidden='true'><path class='ecg-path' d='M0 20 L55 20 L68 20 L76 6 L85 31 L95 11 L103 24 L112 20 L165 20 L178 20 L186 7 L195 30 L204 12 L212 22 L220 20 L260 20'/></svg>"
+   +"</div>"
+   +banner
+   +"<div class='steps-box fade-up d2'><b style='font-size:15px'>"+L.how+"</b>"
+   +"<div class='step-row'><div class='step-num'>🎙️</div><div>"+L.h1+"</div></div>"
+   +"<div class='step-row'><div class='step-num'>⏱️</div><div>"+L.h2+"</div></div>"
+   +"<div class='step-row'><div class='step-num'>🚑</div><div>"+L.h3+"</div></div>"
+   +"</div>"
+   +"<div class='warn fade-up d3'>⚠️ "+L.disc+"</div>"
+   +"<label class='chk-card fade-up d3"+(st.ok?" on":"")+"'><input type='checkbox' id='ck'"+(st.ok?" checked":"")+"> <span>"+L.acc+"</span></label>"
+   +"<button class='pri cta-glow fade-up d4' id='go'"+(st.ok?"":" disabled")+">🎙️ "+L.start+"</button>"
+   +"<button class='ghost fade-up d4' id='shr'>"+L.shT+"</button>"
+   +"<p class='foot fade-up d4'>"+L.demo+"</p>";
 
  // ── PAGE 2 : VOICE AI DOCTOR DIALOGUE ──
  }else if(st.scr==="voice"){
@@ -840,7 +891,7 @@ function render(){
   };
  }
 
- if(q("ck"))q("ck").onchange=function(){st.ok=this.checked;q("go").disabled=!st.ok};
+ if(q("ck"))q("ck").onchange=function(){st.ok=this.checked;q("go").disabled=!st.ok;if(this.parentElement)this.parentElement.classList.toggle("on",st.ok);};
  if(q("go"))q("go").onclick=function(){go("voice");if(st.chat.length===1)speakText(st.chat[0].text);};
  if(q("ct"))q("ct").onchange=function(){st.c=this.value;render()};
  if(q("nx"))q("nx").onclick=function(){go("pick")};
